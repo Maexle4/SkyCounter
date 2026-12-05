@@ -6,6 +6,7 @@ import de.maexle.skyblockcounter.waypoint.WaypointManager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.ArrayList;
@@ -216,7 +217,7 @@ public final class SkyblockCounterActions {
                                 BlockPos[] step2Dirs = {basePos.north(2), basePos.south(2), basePos.east(2), basePos.west(2)};
 
                                 for (int i = 0; i < 4; i++) {
-                                    if (world.getBlockState(step1Dirs[i].above()).is(Blocks.LIGHT_GRAY_TERRACOTTA)
+                                    if (world.getBlockState(step1Dirs[i].above()).is(Blocks.DYED_TERRACOTTA.pick(DyeColor.LIGHT_GRAY))
                                             && world.getBlockState(step2Dirs[i].above(2)).is(Blocks.STONE_BRICKS)) {
                                         granitePositions.add(basePos);
                                         break;

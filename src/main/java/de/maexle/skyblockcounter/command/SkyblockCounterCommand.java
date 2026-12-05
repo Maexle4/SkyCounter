@@ -92,7 +92,7 @@ public class SkyblockCounterCommand {
     private static int showSkyCounterConfig(CommandContext<FabricClientCommandSource> context) {
         Minecraft client = context.getSource().getClient();
         client.execute(() -> {
-            client.setScreen(new SkyblockCounterConfigScreen(null));
+            client.setScreenAndShow(new SkyblockCounterConfigScreen(null));
         });
         return 1;
     }
