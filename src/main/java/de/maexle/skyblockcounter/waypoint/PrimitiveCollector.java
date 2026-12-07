@@ -1,5 +1,6 @@
 package de.maexle.skyblockcounter.waypoint;
 
+import de.maexle.skyblockcounter.SkyblockCounterService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
@@ -13,16 +14,17 @@ public final class PrimitiveCollector {
 
     public void renderWaypoint(BlockPos position, String label, int configuredColor) {
         int color = opaqueArgb(configuredColor);
+        float scale = SkyblockCounterService.getConfig().getWaypointScale();
         Vec3 center = Vec3.atCenterOf(position);
 
-        Gizmos.cuboid(position, 0.01F, GizmoStyle.stroke(color, OUTLINE_WIDTH)).setAlwaysOnTop();
-        Gizmos.point(center, color, MARKER_SIZE).setAlwaysOnTop();
+        Gizmos.cuboid(position, 0.01F * scale, GizmoStyle.stroke(color, OUTLINE_WIDTH * scale)).setAlwaysOnTop();
+        Gizmos.point(center, color, MARKER_SIZE * scale).setAlwaysOnTop();
 
         if (!label.isBlank()) {
             Gizmos.billboardText(
                     label,
-                    center.add(0.0, 1.35, 0.0),
-                    TextGizmo.Style.forColorAndCentered(color).withScale(LABEL_SCALE)
+                    center.add(0.0, 1.35 * scale, 0.0),
+                    TextGizmo.Style.forColorAndCentered(color).withScale(LABEL_SCALE * scale)
             ).setAlwaysOnTop();
         }
     }

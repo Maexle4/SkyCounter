@@ -37,6 +37,7 @@ public class SkyblockCounterConfigScreen extends Screen {
     private EditBox mobIdField;
     private EditBox mobNameField;
     private EditBox mobTextureField;
+    private EditBox waypointScaleField;
 
     private int panelX;
     private int panelY;
@@ -137,6 +138,12 @@ public class SkyblockCounterConfigScreen extends Screen {
     private void addToolsWidgets() {
         int y = contentAreaTop + 36 - scrollOffset + 36;
         addRenderableWidget(new StyledButtonWidget(contentX, y, 220, 24, Component.literal("Scan for Corleone Structures"), button -> runCorleoneFinder()));
+
+        waypointScaleField = createTextField(contentX + 6, y + 37, 96, "Scale (0.25-5.0)");
+        waypointScaleField.setMaxLength(8);
+        waypointScaleField.setValue(Float.toString(SkyblockCounterActions.getWaypointScale()));
+        addRenderableWidget(waypointScaleField);
+        addRenderableWidget(new StyledButtonWidget(contentX + 104, y + 29, 70, 22, Component.literal("Apply"), button -> applyWaypointScale()));
     }
 
     private void addSessionWidgets() {
@@ -311,7 +318,9 @@ public class SkyblockCounterConfigScreen extends Screen {
         context.textWithBackdrop(this.font, Component.literal("Corleone Finder"), contentX, y + 4, contentWidth, ConfigPanelHelper.TEXT_PRIMARY);
         context.textWithBackdrop(this.font, Component.literal("Scans loaded chunks for Corleone boss structures and saves waypoints."), contentX, y + 18, contentWidth, ConfigPanelHelper.TEXT_SECONDARY);
 
-        int resultY = y + 68;
+        drawFieldBackground(context, contentX, y + 66, 96, 20);
+
+        int resultY = y + 100;
         List<WaypointManager.Waypoint> waypoints = WaypointManager.getWaypoints();
 
         if (waypoints.isEmpty()) {
@@ -387,7 +396,7 @@ public class SkyblockCounterConfigScreen extends Screen {
             case MOBS -> 58 + getMobListHeight() + 220;
             case SESSION -> SkyblockCounterService.isShowSessionKills() ? 250 : 170;
             case API -> 160;
-            case TOOLS -> 120 + (WaypointManager.getWaypoints().size() * 28);
+            case TOOLS -> 156 + (WaypointManager.getWaypoints().size() * 28);
         };
         int visibleHeight = contentAreaBottom - contentAreaTop;
         maxScroll = Math.max(0, contentHeight - visibleHeight + 20);
@@ -510,7 +519,7 @@ public class SkyblockCounterConfigScreen extends Screen {
     }
 
     private boolean handleToolsClick(double mouseX, double mouseY, int y) {
-        int resultY = y + 68;
+        int resultY = y + 100;
         int rowY = resultY + 16;
         List<WaypointManager.Waypoint> waypoints = new ArrayList<>(WaypointManager.getWaypoints());
 
@@ -582,6 +591,22 @@ public class SkyblockCounterConfigScreen extends Screen {
         SkyblockCounterActions.setUuid(uuidField.getValue().trim());
         setStatus("UUID saved");
         sendChat("UUID was set");
+    }
+
+    private void applyWaypointScale() {
+        try {
+            float scale = Float.parseFloat(waypointScaleField.getValue().trim().replace(',', '.'));
+            if (!Float.isFinite(scale) || scale < 0.25F || scale > 5.0F) {
+                throw new NumberFormatException();
+            }
+
+            SkyblockCounterActions.setWaypointScale(scale);
+            waypointScaleField.setValue(Float.toString(scale));
+            setStatus("Waypoint scale set to " + scale);
+        } catch (NumberFormatException e) {
+            waypointScaleField.setValue(Float.toString(SkyblockCounterActions.getWaypointScale()));
+            setStatus("Scale must be between 0.25 and 5.0");
+        }
     }
 
     public void runCorleoneFinder() {

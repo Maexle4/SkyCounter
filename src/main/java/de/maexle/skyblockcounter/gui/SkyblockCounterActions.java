@@ -7,6 +7,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.ArrayList;
@@ -93,6 +96,16 @@ public final class SkyblockCounterActions {
 
     public static void setHudPosition(int x, int y) {
         SkyblockCounterService.setHudPosition(x, y);
+    }
+
+    public static float getWaypointScale() {
+        return SkyblockCounterService.getConfig().getWaypointScale();
+    }
+
+    public static void setWaypointScale(float scale) {
+        SkyblockCounterConfig config = SkyblockCounterService.getConfig();
+        config.setWaypointScale(scale);
+        config.save();
     }
 
     public static void setApiKey(String apiKey) {
@@ -203,9 +216,36 @@ public final class SkyblockCounterActions {
                         for (int y = bottomY + 3; y < topY - 2; y++) {
                             BlockPos basePos = new BlockPos(startX + x, y, startZ + z);
 
-                            if (chunk.getBlockState(basePos).is(Blocks.POLISHED_ANDESITE)
-                                    && chunk.getBlockState(basePos.above()).is(Blocks.STONE_BRICK_STAIRS)
-                                    && chunk.getBlockState(basePos.above(2)).is(Blocks.SMOOTH_STONE_SLAB)) {
+                            if ((
+                                    chunk.getBlockState(basePos).is(Blocks.POLISHED_ANDESITE)
+                                            && chunk.getBlockState(basePos.above()).is(Blocks.STONE_BRICK_STAIRS)
+                                            && isBottomSmoothStoneSlab(chunk.getBlockState(basePos.above(2)))
+                            )
+                                    && (
+                                    (
+                                            chunk.getBlockState(basePos.north(1)).is(Blocks.POLISHED_ANDESITE)
+                                                    && chunk.getBlockState(basePos.north(1).above()).is(Blocks.STONE_BRICK_STAIRS)
+                                                    && isBottomSmoothStoneSlab(chunk.getBlockState(basePos.north(1).above(2)))
+                                    )
+                                            ||
+                                            (
+                                                    chunk.getBlockState(basePos.east(1)).is(Blocks.POLISHED_ANDESITE)
+                                                            && chunk.getBlockState(basePos.east(1).above()).is(Blocks.STONE_BRICK_STAIRS)
+                                                            && isBottomSmoothStoneSlab(chunk.getBlockState(basePos.east(1).above(2)))
+                                            )
+                                            ||
+                                            (
+                                                    chunk.getBlockState(basePos.west(1)).is(Blocks.POLISHED_ANDESITE)
+                                                            && chunk.getBlockState(basePos.west(1).above()).is(Blocks.STONE_BRICK_STAIRS)
+                                                            && isBottomSmoothStoneSlab(chunk.getBlockState(basePos.west(1).above(2)))
+                                            )
+                                            ||
+                                            (
+                                                    chunk.getBlockState(basePos.south(1)).is(Blocks.POLISHED_ANDESITE)
+                                                            && chunk.getBlockState(basePos.south(1).above()).is(Blocks.STONE_BRICK_STAIRS)
+                                                            && isBottomSmoothStoneSlab(chunk.getBlockState(basePos.south(1).above(2)))
+                                            )
+                            )) {
                                 andesitePositions.add(basePos);
                             }
 
@@ -255,6 +295,12 @@ public final class SkyblockCounterActions {
         WaypointManager.setWaypoints(foundWaypoints);
 
         return new CorleoneFinderResult(true, messages);
+    }
+
+    private static boolean isBottomSmoothStoneSlab(BlockState state) {
+        return state.is(Blocks.SMOOTH_STONE_SLAB)
+                && state.hasProperty(SlabBlock.TYPE)
+                && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM;
     }
 
     private static BlockPos averagePosition(List<BlockPos> positions) {

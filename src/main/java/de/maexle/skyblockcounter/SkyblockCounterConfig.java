@@ -22,6 +22,7 @@ public class SkyblockCounterConfig {
     private int hudY = 10;
     private boolean hudVisible = false;
     private boolean showCorleonitePercentage = false;
+    private float waypointScale = 1.0F;
     private String lastMobId = "zealot_enderman_55";
     private String lastMobName = "Zealot";
     public List<MobEntry> mobEntries = new ArrayList<>();
@@ -74,6 +75,7 @@ public class SkyblockCounterConfig {
             if (json.has("hudY")) config.hudY = json.get("hudY").getAsInt();
             if (json.has("hudVisible")) config.hudVisible = json.get("hudVisible").getAsBoolean();
             if (json.has("showCorleonitePercentage")) config.showCorleonitePercentage = json.get("showCorleonitePercentage").getAsBoolean();
+            if (json.has("waypointScale")) config.setWaypointScale(json.get("waypointScale").getAsFloat());
             if (json.has("lastMobId")) config.lastMobId = json.get("lastMobId").getAsString();
             if (json.has("lastMobName")) config.lastMobName = json.get("lastMobName").getAsString();
             if (json.has("API_KEY")) config.API_KEY = json.get("API_KEY").getAsString();
@@ -130,6 +132,7 @@ public class SkyblockCounterConfig {
             json.addProperty("hudY", hudY);
             json.addProperty("hudVisible", hudVisible);
             json.addProperty("showCorleonitePercentage", showCorleonitePercentage);
+            json.addProperty("waypointScale", getWaypointScale());
             json.addProperty("lastMobId", lastMobId);
             json.addProperty("lastMobName", lastMobName);
 
@@ -225,6 +228,14 @@ public class SkyblockCounterConfig {
 
     public void setShowCorleonitePercentage(boolean showCorleonitePercentage) {
         this.showCorleonitePercentage = showCorleonitePercentage;
+    }
+
+    public float getWaypointScale() {
+        return Math.max(0.25F, Math.min(5.0F, waypointScale));
+    }
+
+    public void setWaypointScale(float waypointScale) {
+        this.waypointScale = Math.max(0.25F, Math.min(5.0F, waypointScale));
     }
     
     public String getLastMobId() {
